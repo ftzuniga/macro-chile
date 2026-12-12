@@ -6,7 +6,7 @@ Los datos vienen de la API oficial del Banco Central y se actualizan solos todos
 ## Cómo funciona
 
 ```
-Banco Central ──▶ GitHub Actions (9:17, hora de Chile) ──▶ datos en este repositorio ──▶ GitHub Pages (el link público)
+Banco Central ──▶ GitHub Actions (9:17, hora de Chile) ──▶ datos en este repositorio ──▶ sitio web
 ```
 
 | Carpeta | Contenido |
@@ -19,11 +19,15 @@ Banco Central ──▶ GitHub Actions (9:17, hora de Chile) ──▶ datos en 
 
 ## Puesta en marcha
 
-1. Sube el repositorio a GitHub como **público** (GitHub Pages es gratis solo en repositorios públicos).
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. **Settings → Secrets and variables → Actions → New repository secret**. Nombre: `BCCH_TOKEN`. Valor: tu token del Banco Central.
-4. **Actions → Actualizar y publicar tablero → Run workflow**.
-5. El link queda en **Settings → Pages**: `https://TU_USUARIO.github.io/NOMBRE_DEL_REPOSITORIO/`
+1. **Settings → Secrets and variables → Actions → New repository secret**. Nombre: `BCCH_TOKEN`. Valor: tu token del Banco Central.
+2. **Actions → Actualizar y publicar tablero → Run workflow**. Desde ahí los datos se actualizan solos cada día.
+
+Con esto funciona en un repositorio privado. Para publicar el sitio hay dos caminos:
+
+- **Cloudflare Pages** (gratis con repositorio privado): conecta el repositorio y usa `sitio` como directorio de salida, sin comando de compilación.
+- **GitHub Pages** (requiere repositorio público o plan GitHub Pro): **Settings → Pages → Source: GitHub Actions**, y crea la variable `PUBLICAR_EN_PAGES` con valor `si` en **Settings → Secrets and variables → Actions → Variables**.
+
+En ambos casos el sitio publicado es visible para quien tenga el link, aunque el código sea privado.
 
 El token nunca va en un archivo: solo en el secreto `BCCH_TOKEN`.
 
