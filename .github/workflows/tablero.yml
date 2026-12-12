@@ -1,0 +1,81 @@
+name: Actualizar y publicar tablero
+
+on:
+  schedule:
+    # Todos los días a las 9:17, hora de Chile. Se evita la hora en punto porque GitHub se satura.
+    - cron: '17 9 * * *'
+      timezone: 'America/Santiago'
+  workflow_dispatch:        # botón «Run workflow» para actualizar a mano
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tablero-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -v
+
+  actualizar:
+    needs: probar
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write       # para guardar los datos nuevos en el repositorio
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Descargar datos del Banco Central
+        env:
+          BCCH_TOKEN: ${{ secrets.BCCH_TOKEN }}
+        run: python scripts/actualizar.py
+      - name: Guardar los datos en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitio/datos
+          git diff --cached --quiet && exit 0
+          git commit -m "Datos al $(TZ=America/Santiago date +%Y-%m-%d)"
+          git pull --rebase
+          git push
+
+  publicar:
+    needs: [probar, actualizar]
+    # En un push no se actualizan datos, solo se publica. Si la actualización falla, queda en línea la versión anterior.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.probar.result == 'success' && needs.actualizar.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main         # incluye los datos recién guardados
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio
+      - id: pagina
+        uses: actions/deploy-pages@v5

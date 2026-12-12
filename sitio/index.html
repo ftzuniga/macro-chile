@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Indicadores macro Chile</title>
+<meta name="description" content="UF, dólar observado, UTM, IPSA, IPC e inflación de Chile, con datos del Banco Central actualizados a diario.">
+<meta property="og:title" content="Indicadores macro Chile">
+<meta property="og:description" content="UF, dólar, UTM, IPSA, IPC e inflación, actualizados a diario.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="estilos.css">
+<script src="tema.js"></script>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <div>
+      <h1>Indicadores macro Chile</h1>
+      <p class="suave" id="actualizado">Cargando datos…</p>
+    </div>
+    <div class="acciones">
+      <button type="button" id="tema">Modo oscuro</button>
+      <button type="button" id="compartir">Compartir</button>
+    </div>
+  </header>
+
+  <p class="aviso" id="aviso" role="status" hidden></p>
+  <noscript><p class="aviso">Este tablero necesita JavaScript para mostrar los datos.</p></noscript>
+
+  <main id="contenido" hidden>
+    <section class="kpis" id="kpis" aria-label="Últimos valores"></section>
+
+    <div class="grupo filtros" id="periodos" role="group" aria-label="Período de los gráficos">
+      <button type="button" data-meses="3">3 meses</button>
+      <button type="button" data-meses="6">6 meses</button>
+      <button type="button" data-meses="12" aria-pressed="true">1 año</button>
+      <button type="button" data-meses="24">2 años</button>
+      <button type="button" data-meses="0">Todo</button>
+    </div>
+
+    <section class="graficos" aria-label="Gráficos">
+      <article class="tarjeta"><h2>Dólar observado</h2><p class="suave" id="n-dolar"></p><div class="lienzo"><canvas id="g-dolar" role="img" aria-label="Evolución diaria del dólar observado"></canvas></div></article>
+      <article class="tarjeta"><h2>UF</h2><p class="suave" id="n-uf"></p><div class="lienzo"><canvas id="g-uf" role="img" aria-label="Evolución diaria de la UF"></canvas></div></article>
+      <article class="tarjeta"><h2>IPSA</h2><p class="suave" id="n-ipsa"></p><div class="lienzo"><canvas id="g-ipsa" role="img" aria-label="Evolución mensual del IPSA"></canvas></div></article>
+      <article class="tarjeta"><h2>IPC e inflación</h2><p class="suave" id="n-ipc"></p><div class="lienzo"><canvas id="g-ipc" role="img" aria-label="IPC mensual e inflación a 12 meses frente a la meta de 3%"></canvas></div></article>
+    </section>
+
+    <section class="inferior">
+      <article class="tarjeta">
+        <h2>Conversor</h2>
+        <p class="suave">Con los valores oficiales de la fecha que elijas</p>
+        <div class="campos">
+          <label>Monto<input type="text" id="monto" inputmode="decimal" value="1" autocomplete="off"></label>
+          <label>Moneda o unidad<select id="unidad"><option value="uf">UF</option><option value="clp">Pesos</option><option value="dolar">Dólares</option><option value="utm">UTM</option></select></label>
+          <label>Fecha<input type="date" id="fecha"></label>
+        </div>
+        <p class="error" id="error-conversor" role="alert" hidden></p>
+        <dl id="resultado" aria-live="polite"></dl>
+        <p class="suave" id="nota-conversor"></p>
+      </article>
+      <article class="tarjeta">
+        <div class="titulo-tabla">
+          <h2>Datos</h2>
+          <div class="grupo" id="vistas" role="group" aria-label="Frecuencia de la tabla">
+            <button type="button" data-vista="semanal" aria-pressed="true">Semanal</button>
+            <button type="button" data-vista="diario">Diario</button>
+            <button type="button" data-vista="mensual">Mensual</button>
+          </div>
+        </div>
+        <div class="desplazable"><table id="tabla"></table></div>
+        <div class="pie-tabla">
+          <button type="button" id="mas">Ver más</button>
+          <span>Descargar CSV: <a href="datos/diario.csv" download>diario</a> · <a href="datos/mensual.csv" download>mensual</a></span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="suave">
+    Fuente: Base de Datos Estadísticos, Banco Central de Chile. La inflación se calcula desde el IPC base 2023 = 100.
+    El IPSA se publica una vez al mes. Información de referencia; no es asesoría financiera.
+  </footer>
+</div>
+<script src="vendor/chart-4.4.1.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
