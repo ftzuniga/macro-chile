@@ -58,9 +58,8 @@ jobs:
 
   publicar:
     needs: [probar, actualizar]
-    # Solo publica si existe la variable PUBLICAR_EN_PAGES con valor «si» (Settings > Secrets and variables > Actions > Variables).
     # En un push no se actualizan datos, solo se publica. Si la actualización falla, queda en línea la versión anterior.
-    if: ${{ !cancelled() && vars.PUBLICAR_EN_PAGES == 'si' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.probar.result == 'success' && needs.actualizar.result != 'failure' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.probar.result == 'success' && needs.actualizar.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
