@@ -58,7 +58,7 @@ def consultar(codigo, desde, hasta, token, intentos=3, pausa=2):
         try:
             pedido = urllib.request.Request(url, headers={"User-Agent": "tablero-macro-chile"})
             with urllib.request.urlopen(pedido, timeout=60) as r:
-                cuerpo = r.read().decode("utf-8")
+                cuerpo = decodificar(r.read())
             return leer_respuesta(cuerpo, codigo)
         except urllib.error.HTTPError as e:
             motivo = f"HTTP {e.code}"
@@ -67,6 +67,14 @@ def consultar(codigo, desde, hasta, token, intentos=3, pausa=2):
         if intento < intentos:
             time.sleep(pausa * intento)
     raise ErrorDatos(f"No se pudo consultar {codigo}: {motivo}")
+
+
+def decodificar(contenido):
+    """La API a veces responde en Latin-1 en lugar de UTF-8."""
+    try:
+        return contenido.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return contenido.decode("latin-1")
 
 
 def leer_respuesta(cuerpo, codigo):

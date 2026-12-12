@@ -70,6 +70,11 @@ class Pruebas(unittest.TestCase):
             {"indexDateString": "03-02-2024", "value": "NaN", "statusCode": "ND"}]}})
         self.assertEqual(a.leer_respuesta(cuerpo, "X"), {"2024-02-01": 930.5})
 
+    def test_acepta_utf8_y_latin1(self):
+        texto = '{"Descripcion": "Dólar observado"}'
+        for codificacion in ("utf-8", "utf-8-sig", "latin-1"):
+            self.assertEqual(a.decodificar(texto.encode(codificacion)), texto)
+
     def test_token_invalido_da_mensaje_claro(self):
         with self.assertRaisesRegex(a.ErrorDatos, "token"):
             a.leer_respuesta("<html>error</html>", "X")
