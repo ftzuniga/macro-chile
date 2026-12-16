@@ -68,7 +68,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.pagina.outputs.page_url }}
+      url: ${{ steps.pagina.outputs.page_url || steps.reintento.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,6 +76,19 @@ jobs:
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
+          name: sitio-${{ github.run_attempt }}   # nombre único: permite reintentar sin paquetes duplicados
           path: sitio
+      # GitHub a veces tarda unos segundos en listar el paquete recién subido
+      - run: sleep 20
       - id: pagina
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          artifact_name: sitio-${{ github.run_attempt }}
+      - if: steps.pagina.outcome == 'failure'
+        run: sleep 90
+      - id: reintento
+        if: steps.pagina.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: sitio-${{ github.run_attempt }}
